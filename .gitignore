@@ -1,0 +1,20 @@
+# Generated workspaces (recreated by `make setup-XX`)
+*/workspace/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+
+# Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local
+notes.json
+*.log

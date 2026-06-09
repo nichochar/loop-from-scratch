@@ -1,0 +1,41 @@
+# Copy to .github/workflows/loop.yml in your real repo to run the loop on a
+# schedule in GitHub Actions instead of your laptop.
+name: Loop
+
+on:
+  schedule:
+    - cron: "0 9 * * *"   # 09:00 UTC daily
+  workflow_dispatch: {}    # also runnable on demand
+
+jobs:
+  run-loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: |
+          pip install -e ./notes_cli anthropic pytest
+
+      - name: Set up workspace
+        run: make setup-04
+
+      - name: Run the loop
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LOOP_MAX_TURNS: "12"
+        run: python 04-subagents/loop.py
+
+      - name: Open a PR if files changed
+        uses: peter-evans/create-pull-request@v6
+        with:
+          title: "loop: completed task"
+          body: "Opened by the loop. Review me."
+          branch: loop/automation
